@@ -11,9 +11,11 @@ object AocStats {
     val COLORA = ANSI_B_BLUE
     val COLORB = ANSI_B_PURPLE
     val COLORC = ANSI_B_PINK
+    /** A table row of personal times starts with the day number; other lines (headers, notes) are skipped. */
+    private val DAY_ROW = Regex("^\\s*\\d+\\s")
 
     fun printStats(year: Int, personalStats: String, printRanks: Boolean = true) {
-        val data = personalStats.trimIndent().lines().map {
+        val data = personalStats.trimIndent().lines().filter { DAY_ROW.containsMatchIn(it) }.map {
             val columns = it.trim().split("\\s+".toRegex())
             if (columns.size < 6)
                 Data(

@@ -10,6 +10,7 @@ import java.lang.String.format
 abstract class AocDay(val day: Int, val year: Int = 2015) {
 
     abstract val testinput: List<String>
+    open val testinput2: List<String>? = null
 
     val input: List<String> by lazy { getDayInput(day, year) }
     open val info: String = ""
@@ -18,7 +19,7 @@ abstract class AocDay(val day: Int, val year: Int = 2015) {
     abstract fun calc2(input: List<String>): Any?
 
     fun test1() = calc1(testinput)
-    open fun test2() = calc2(testinput)
+    open fun test2() = calc2(testinput2 ?: testinput)
     fun part1() = calc1(input)
     fun part2() = calc2(input)
 
