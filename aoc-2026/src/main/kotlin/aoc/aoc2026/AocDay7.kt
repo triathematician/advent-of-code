@@ -8,8 +8,6 @@ import aoc.util.div
 import aoc.util.minus
 import aoc.util.plus
 import aoc.util.times
-import aoc.util.x
-import aoc.util.y
 
 class AocDay7: AocDay(7, 2026) {
     companion object { @JvmStatic fun main(args: Array<String>) { AocDay7().run() } }
@@ -58,17 +56,19 @@ class AocDay7: AocDay(7, 2026) {
                 else -> throw IllegalArgumentException("Unknown instruction: $note")}
             }
 
+        override fun toString() = "[$node] : $type ${pos ?: "$other1 and $other2"}"
+
         operator fun contains(x: String) = x == node || x == other1 || x == other2
-        fun nodes() = listOfNotNull(node, other1, other2)
+        fun nodes() = setOfNotNull(node, other1, other2)
         fun adj(x: String) = when (x) {
             node -> listOfNotNull(other1, other2)
             other1 -> listOfNotNull(node, other2)
             other2 -> listOfNotNull(node, other1)
             else -> emptyList()
         }
-        fun pair(other: Instruction) =
-            type == InstructionType.BETWEEN && other.type == InstructionType.BETWEEN &&
-                    nodes().intersect(other.nodes().toSet()).size == 2
+        fun pair(x: Instruction) =
+            x != this && type == InstructionType.BETWEEN && x.type == InstructionType.BETWEEN &&
+                    setOf(other1, other2) == setOf(x.other1, x.other2)
     }
 
     override fun calc1(input: List<String>): String {
@@ -79,19 +79,24 @@ class AocDay7: AocDay(7, 2026) {
     }
 
     private fun computable(ins: Instruction, instrux: List<Instruction>, positions: Map<String, Coord>): Boolean {
-        if (instrux.any { positions.keys.intersect(it.nodes().toSet()).size == 2 && it.pair(ins) })
-            return true
-        return when (ins.type) {
+        val first = when (ins.type) {
             InstructionType.AT -> false
             InstructionType.FROM -> ins.other1 in positions || ins.node in positions
-            InstructionType.BETWEEN -> listOf(ins.node, ins.other1!!, ins.other2!!).intersect(positions.keys).size == 2
+            InstructionType.BETWEEN -> ins.nodes().intersect(positions.keys).size == 2
         }
+        if (first)
+            return true
+        if (ins.type == InstructionType.BETWEEN && instrux.filter { it != ins && it.type == InstructionType.BETWEEN }
+                .any { setOf(it.other1, it.other2) == setOf(ins.other1, ins.other2) && it.node in positions })
+            return true
+        return false
     }
 
     private fun find(node: String, instrux: List<Instruction>, positions: MutableMap<String, Coord>): Coord {
         var size = positions.size
         while (node !in positions) {
             instrux
+                .filter { !positions.keys.containsAll(it.nodes()) }
                 .filter { computable(it, instrux, positions) }
                 .forEach {
                     if (it.type == InstructionType.FROM) {
@@ -99,7 +104,7 @@ class AocDay7: AocDay(7, 2026) {
                             positions[it.other1!!] = positions[it.node]!! + it.pos!!
                         else
                             positions[it.node] = positions[it.other1!!]!! - it.pos!!
-                    } else if (it.type == InstructionType.BETWEEN && positions.keys.intersect(it.nodes().toSet()).size == 2) {
+                    } else if (it.type == InstructionType.BETWEEN && it.nodes().intersect(positions.keys).size == 2) {
                         if (it.node !in positions)
                             positions[it.node] = (positions[it.other1!!]!! + positions[it.other2!!]!!) / 2
                         else if (it.other1!! !in positions)
@@ -107,16 +112,9 @@ class AocDay7: AocDay(7, 2026) {
                         else
                             positions[it.other2!!] = (positions[it.node]!! * 2) - positions[it.other1]!!
                     } else if (it.type == InstructionType.BETWEEN) {
-                        val pair = instrux.first { it.pair(it) }
-                        if (setOf(it.other1, it.other2) == setOf(pair.other1, pair.other2)) {
-                            positions[it.node] = positions[pair.node] ?: throw IllegalStateException("Unexpected pair for $node")
-                        } else if (setOf(it.node, it.other2) == setOf(pair.node, pair.other2)) {
-                            positions[it.other1!!] = positions[pair.other1!!] ?: throw IllegalStateException("Unexpected pair for $node")
-                        } else if (setOf(it.node, it.other1) == setOf(pair.node, pair.other1)) {
-                            positions[it.other2!!] = positions[pair.other2!!] ?: throw IllegalStateException("Unexpected pair for $node")
-                        } else {
-                            throw IllegalStateException("Unexpected pair for $node")
-                        }
+                        val pair = instrux.first { x -> x.pair(it) }
+                        println("Found pair between: $it and $pair")
+                        positions[it.node] = positions[pair.node] ?: throw IllegalStateException("Unexpected pair for $node")
                     } else {
                         throw IllegalArgumentException("Unexpected instruction type ${it.type} for node ${it.node}")
                     }
