@@ -41,6 +41,8 @@ val Coord.x
     get() = first
 val Coord.y
     get() = second
+val Coord.str
+    get() = "$x,$y"
 
 operator fun Int.times(c: Coord) = Coord(c.first * this, c.second * this)
 operator fun Coord.times(i: Int) = i * this
