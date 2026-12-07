@@ -1,14 +1,14 @@
-Here are the current completion statistics for each day; the stats on this page update every few minutes. Gold indicates users that have completed both parts of a puzzle, while silver indicates users that have completed only the first half. Each * or * represents up to 2769 users.
+Here are the current completion statistics for each day; the stats on this page update every few minutes. Gold indicates users that have completed both parts of a puzzle, while silver indicates users that have completed only the first half. Each * or * represents up to 2868 users.
 
 12       0      0  
 11       0      0  
 10       0      0  
  9       0      0  
  8       0      0  
- 7       0      0  
- 6    5087   4320  ****
- 5   22452   2683  **********
- 4   31105   1836  *************
- 3   43763  12716  *********************
- 2   70904   9298  ******************************
- 1  100747   4448  ***************************************
+ 7    3249   6557  *****
+ 6   16238   6206  *********
+ 5   27084   3061  ************
+ 4   34117   1928  *************
+ 3   46620  13334  **********************
+ 2   74179   9590  ******************************
+ 1  104394   4568  ***************************************

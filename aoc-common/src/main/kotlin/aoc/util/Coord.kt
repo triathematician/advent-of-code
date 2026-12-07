@@ -44,6 +44,7 @@ val Coord.y
 
 operator fun Int.times(c: Coord) = Coord(c.first * this, c.second * this)
 operator fun Coord.times(i: Int) = i * this
+operator fun Coord.div(i: Int) = Coord(first / i, second / i)
 operator fun Coord.plus(other: Coord) = Coord(first + other.first, second + other.second)
 operator fun Coord.minus(other: Coord) = Coord(first - other.first, second - other.second)
 fun Coord.plus(x: Int, y: Int) = Coord(first + x, second + y)
