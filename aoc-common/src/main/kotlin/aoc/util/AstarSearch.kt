@@ -5,6 +5,7 @@ import java.util.*
 /**
  * Use A* algorithm to find shortest path from start to target.
  * The heuristic function is the estimated distance from current node to goal, and should be smaller or equal to the actual minimal cost.
+ * Monotonicity / triangle inequality requires that for every edge with cost C, h(x) ≤ h(y) + C
  */
 class AstarSearch<X>(val start: X, val goal: (X) -> Boolean, val adj: (X) -> Map<X, Int>, val heuristicToFinish: (X) -> Int) {
 
@@ -36,7 +37,9 @@ class AstarSearch<X>(val start: X, val goal: (X) -> Boolean, val adj: (X) -> Map
             if (goal(current.first))
                 return reconstructPath(cameFrom, current.first)
 
-            val tryNext = adj(current.first) - visited
+            val tryNext = adj(current.first)
+// invalid, must allow nodes to be revisited
+// val tryNext = adj(current.first) - visited
             tryNext.forEach { (neighbor, dist) ->
                 val tentativeGScore = gScore[current.first]!! + dist
                 if (tentativeGScore < gScore.getOrDefault(neighbor, Int.MAX_VALUE)) {

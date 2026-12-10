@@ -14,11 +14,14 @@ class CharGrid(_ch: List<String>) {
 
     override fun toString() = ch.joinToString("\n")
 
+    fun copy() = CharGrid(ch.map { it }.toList())
+
     fun contains(c: Coord) = c.x in 0..xsize && c.y in 0..ysize
     fun at(c: Coord) = get(c.x, c.y)
     fun get(x: Int, y: Int) = ch[y][x]
     fun getOrNull(c: Coord) = ch.getOrNull(c.y)?.getOrNull(c.x)
     fun getOrNull(x: Int, y: Int) = ch.getOrNull(y)?.getOrNull(x)
+    fun put(c: Coord, char: Char) = put(c.x, c.y, char)
     fun put(x: Int, y: Int, char: Char) {
         ch[y] = ch[y].replaceRange(x, x+1, char.toString())
     }
